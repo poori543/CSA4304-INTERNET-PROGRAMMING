@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>RailGo - Train Reservation</title>
+
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#eef3fa;color:#222}
+header{background:#102b50;color:white;padding:22px;text-align:center}
+nav{background:#174e83;padding:15px;text-align:center}
+nav a{color:white;text-decoration:none;margin:12px;font-weight:bold}
+.hero{padding:35px 15px;text-align:center;color:white;
+background:linear-gradient(120deg,#102b50,#168aad)}
+.box{background:white;padding:22px;margin:20px auto;
+width:90%;max-width:850px;border-radius:14px;
+box-shadow:0 4px 15px #ccd3df}
+h2{color:#174e83}
+input,select{padding:12px;margin:7px;
+border:1px solid #bbb;border-radius:6px}
+button{padding:12px 20px;background:#ffad33;
+border:0;border-radius:7px;cursor:pointer;font-weight:bold}
+button:hover{background:#f18b00}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+td,th{padding:12px;border:1px solid #ccc}
+th{background:#174e83;color:white}
+footer{background:#102b50;color:white;text-align:center;padding:20px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🚆 RailGo Reservation System</h1>
+<p>Your Journey, Our Responsibility!</p>
+</header>
+
+<nav>
+<a href="#">Home</a>
+<a href="#login">Login</a>
+<a href="#search">Search Trains</a>
+<a href="#booking">Booking</a>
+<a href="#pnr">PNR Status</a>
+<a href="#admin">Admin</a>
+</nav>
+
+<div class="hero">
+<h1>Book Your Train Journey</h1>
+<p>Fast Booking | Easy Cancellation | Safe Journey</p>
+</div>
+
+<!-- Registration and Login -->
+<div class="box" id="login">
+<h2>Passenger Registration / Login</h2>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="loginmsg"></p>
+</div>
+
+<!-- Train Search -->
+<div class="box" id="search">
+<h2>🔍 Search Available Trains</h2>
+<input id="from" placeholder="From Station">
+<input id="to" placeholder="To Station">
+<input type="date" id="date">
+<button onclick="searchTrain()">Search</button>
+
+<table>
+<thead>
+<tr>
+<th>Train</th><th>From</th><th>To</th>
+<th>Seats</th><th>Fare</th><th>Action</th>
+</tr>
+</thead>
+<tbody id="trainlist"></tbody>
+</table>
+</div>
+
+<!-- Booking -->
+<div class="box" id="booking">
+<h2>🎫 Book Your Ticket</h2>
+<input id="trainid" type="number" placeholder="Train ID">
+<input id="passenger" placeholder="Passenger Name">
+<select id="class">
+<option value="Sleeper">Sleeper</option>
+<option value="AC">AC</option>
+<option value="General">General</option>
+</select>
+<button onclick="bookTicket()">Book Ticket</button>
+<p id="bookmsg"></p>
+</div>
+
+<!-- PNR -->
+<div class="box" id="pnr">
+<h2>📋 Check PNR Status</h2>
+<input id="pnrno" placeholder="Enter PNR Number">
+<button onclick="checkPNR()">Check Status</button>
+<p id="pnrmsg"></p>
+</div>
+
+<!-- Cancellation -->
+<div class="box">
+<h2>❌ Cancel Ticket</h2>
+<input id="cancelpnr" placeholder="Enter PNR Number">
+<button onclick="cancelTicket()">Cancel Ticket</button>
+<p id="cancelmsg"></p>
+</div>
+
+<!-- Admin -->
+<div class="box" id="admin">
+<h2>⚙️ Admin - Add Train</h2>
+<input id="tname" placeholder="Train Name">
+<input id="tfrom" placeholder="From">
+<input id="tto" placeholder="To">
+<input id="tseats" type="number" placeholder="Available Seats">
+<input id="tfare" type="number" placeholder="Ticket Fare">
+<button onclick="addTrain()">Add Train</button>
+<p id="adminmsg"></p>
+</div>
+
+<footer>
+<h3>🚆 RailGo Railway Reservation</h3>
+<p>Travel Smart | Travel Safe</p>
+<p>© 2026 RailGo All Rights Reserved</p>
+</footer>
+
+<script>
+
+let users=[];
+let loggedIn=false;
+let trains=[
+{id:1,name:"Chennai Express",from:"Chennai",
+to:"Bangalore",seats:50,fare:500},
+{id:2,name:"Kovai Express",from:"Chennai",
+to:"Coimbatore",seats:40,fare:350},
+{id:3,name:"Pandian Express",from:"Madurai",
+to:"Chennai",seats:30,fare:450}
+];
+
+let bookings=[];
+let count=100001;
+
+function login(){
+let u=document.getElementById("username").value;
+let p=document.getElementById("password").value;
+
+if(!u || !p){
+alert("Enter username and password");
+return;
+}
+users.push({u,p});
+loggedIn=true;
+document.getElementById("loginmsg").innerHTML=
+"Welcome "+u+"! Login Successful.";
+}
+
+function searchTrain(){
+let f=document.getElementById("from").value.toLowerCase();
+let t=document.getElementById("to").value.toLowerCase();
+
+let result=trains.filter(x=>
+x.from.toLowerCase()===f && x.to.toLowerCase()===t);
+
+document.getElementById("trainlist").innerHTML="";
+
+result.forEach(x=>{
+document.getElementById("trainlist").innerHTML+=`
+<tr>
+<td>${x.name}</td><td>${x.from}</td>
+<td>${x.to}</td><td>${x.seats}</td>
+<td>₹${x.fare}</td>
+<td><button onclick="selectTrain(${x.id})">Select</button></td>
+</tr>`;
+});
+
+if(result.length===0)
+document.getElementById("trainlist").innerHTML=
+"<tr><td colspan='6'>No trains found</td></tr>";
+}
+
+function selectTrain(id){
+document.getElementById("trainid").value=id;
+document.getElementById("booking").scrollIntoView();
+}
+
+function bookTicket(){
+if(!loggedIn){
+alert("Please login first!");
+return;
+}
+
+let id=Number(document.getElementById("trainid").value);
+let name=document.getElementById("passenger").value;
+let train=trains.find(x=>x.id===id);
+
+if(!train || !name || train.seats<=0){
+alert("Enter valid details or check availability");
+return;
+}
+
+let pnr= count++;
+let cls=document.getElementById("class").value;
+let fare=train.fare*(cls==="AC"?2:cls==="General"?0.7:1);
+
+train.seats--;
+
+bookings.push({pnr,name,train:train.name,
+fare,status:"Confirmed"});
+
+document.getElementById("bookmsg").innerHTML=
+"Booking Successful!<br>PNR: "+pnr+
+"<br>Passenger: "+name+
+"<br>Class: "+cls+
+"<br>Fare: ₹"+fare+
+"<br>Status: Confirmed";
+}
+
+function checkPNR(){
+let p=Number(document.getElementById("pnrno").value);
+let b=bookings.find(x=>x.pnr===p);
+
+document.getElementById("pnrmsg").innerHTML=
+b?"PNR: "+b.pnr+"<br>Name: "+b.name+
+"<br>Train: "+b.train+"<br>Status: "+b.status:
+"PNR Not Found!";
+}
+
+function cancelTicket(){
+let p=Number(document.getElementById("cancelpnr").value);
+let b=bookings.find(x=>x.pnr===p && x.status==="Confirmed");
+
+if(b){
+b.status="Cancelled";
+let refund=b.fare*0.80;
+let train=trains.find(x=>x.name===b.train);
+train.seats++;
+
+document.getElementById("cancelmsg").innerHTML=
+"Ticket Cancelled!<br>PNR: "+p+
+"<br>Refund Amount: ₹"+refund;
+}else{
+document.getElementById("cancelmsg").innerHTML=
+"Invalid PNR or Already Cancelled!";
+}
+}
+
+function addTrain(){
+let name=document.getElementById("tname").value;
+let from=document.getElementById("tfrom").value;
+let to=document.getElementById("tto").value;
+let seats=Number(document.getElementById("tseats").value);
+let fare=Number(document.getElementById("tfare").value);
+
+if(!name || !from || !to || seats<=0 || fare<=0){
+alert("Enter valid train details");
+return;
+}
+
+trains.push({id:trains.length+1,name,from,to,seats,fare});
+document.getElementById("adminmsg").innerHTML=
+"New Train Added Successfully!";
+}
+
+</script>
+</body>
+</html>
