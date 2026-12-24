@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>GoBus - Online Bus Booking</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f7fc;
+    color: #222;
+}
+
+/* Navigation */
+nav {
+    background: #101c3a;
+    color: white;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    color: #ffb703;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 10px;
+    font-size: 15px;
+}
+
+nav a:hover {
+    color: #ffb703;
+}
+
+/* Hero Section */
+.hero {
+    min-height: 430px;
+    background:
+    linear-gradient(90deg, rgba(8,20,50,.9),
+    rgba(8,20,50,.45)),
+    url("https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=1600")
+    center/cover;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 8%;
+    color: white;
+}
+
+.hero h1 {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 18px;
+    margin-bottom: 30px;
+}
+
+/* Search Box */
+.search {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    max-width: 1000px;
+}
+
+.search input {
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    flex: 1;
+    min-width: 150px;
+}
+
+button {
+    background: #ff9f1c;
+    color: #101c3a;
+    padding: 15px 25px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ffc04d;
+}
+
+/* Features */
+.features {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    padding: 35px 5%;
+}
+
+.feature {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    width: 220px;
+    text-align: center;
+    box-shadow: 0 3px 12px #ddd;
+}
+
+.feature h3 {
+    color: #174ea6;
+    margin: 10px;
+}
+
+/* Routes */
+.routes {
+    padding: 35px 8%;
+    text-align: center;
+}
+
+.routes h2 {
+    color: #101c3a;
+    margin-bottom: 25px;
+}
+
+.route-container {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.route {
+    background: white;
+    width: 220px;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #ddd;
+}
+
+.route h3 {
+    color: #174ea6;
+    margin-bottom: 10px;
+}
+
+/* Footer */
+footer {
+    background: #101c3a;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 30px;
+}
+
+/* Responsive */
+@media(max-width: 600px) {
+    nav {
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .search {
+        flex-direction: column;
+    }
+
+    .search input, .search button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navigation -->
+<nav>
+    <div class="logo">🚌 GoBus</div>
+
+    <div>
+        <a href="#">Home</a>
+        <a href="#search">Book Ticket</a>
+        <a href="#routes">Popular Routes</a>
+        <a href="#features">Services</a>
+        <a href="#contact">Contact</a>
+    </div>
+</nav>
+
+<!-- Home Page -->
+<section class="hero">
+
+    <h1>Explore The World With GoBus!</h1>
+
+    <p>Your Journey, Our Responsibility.
+       Book your bus tickets easily and travel safely.</p>
+
+    <div class="search" id="search">
+
+        <input type="text" id="from"
+        placeholder="📍 From City">
+
+        <input type="text" id="to"
+        placeholder="📍 To City">
+
+        <input type="date" id="date">
+
+        <button onclick="searchBus()">
+            Search Buses
+        </button>
+
+    </div>
+
+    <p id="message" style="margin-top:15px;"></p>
+
+</section>
+
+<!-- Features -->
+<section class="features" id="features">
+
+    <div class="feature">
+        <h1>🎫</h1>
+        <h3>Easy Booking</h3>
+        <p>Book your tickets in a few clicks.</p>
+    </div>
+
+    <div class="feature">
+        <h1>🔒</h1>
+        <h3>Safe Travel</h3>
+        <p>Enjoy a comfortable journey.</p>
+    </div>
+
+    <div class="feature">
+        <h1>💺</h1>
+        <h3>Seat Selection</h3>
+        <p>Choose your favourite seats.</p>
+    </div>
+
+    <div class="feature">
+        <h1>🎧</h1>
+        <h3>24/7 Support</h3>
+        <p>We are here to help you.</p>
+    </div>
+
+</section>
+
+<!-- Popular Routes -->
+<section class="routes" id="routes">
+
+    <h2>Popular Bus Routes</h2>
+
+    <div class="route-container">
+
+        <div class="route">
+            <h3>Chennai → Bangalore</h3>
+            <p>Starting from ₹599</p>
+        </div>
+
+        <div class="route">
+            <h3>Chennai → Coimbatore</h3>
+            <p>Starting from ₹499</p>
+        </div>
+
+        <div class="route">
+            <h3>Madurai → Chennai</h3>
+            <p>Starting from ₹699</p>
+        </div>
+
+        <div class="route">
+            <h3>Bangalore → Hyderabad</h3>
+            <p>Starting from ₹799</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Footer -->
+<footer id="contact">
+
+    <h2>🚌 GoBus Online Booking</h2>
+
+    <p>Travel Smart | Travel Safe | Travel Happy</p>
+
+    <p>Contact: support@gobus.com</p>
+
+    <p>© 2026 GoBus. All Rights Reserved.</p>
+
+</footer>
+
+<script>
+
+function searchBus() {
+
+    let from = document.getElementById("from").value;
+    let to = document.getElementById("to").value;
+    let date = document.getElementById("date").value;
+
+    if(from == "" || to == "" || date == "") {
+        alert("Please enter From, To and Journey Date!");
+    }
+
+    else {
+        document.getElementById("message").innerHTML =
+        "Searching buses from " + from +
+        " to " + to + " on " + date;
+    }
+}
+
+</script>
+
+</body>
+</html>
