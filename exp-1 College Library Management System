@@ -1,0 +1,1136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart College Library</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #fff;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 10% 20%, #263b85 0%, transparent 40%),
+      radial-gradient(ellipse at 90% 80%, #542b85 0%, transparent 40%),
+      linear-gradient(135deg, #080e23, #101b3b, #17132f);
+    background-attachment: fixed;
+}
+
+/* Background decoration */
+
+body::before {
+    content: "";
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    background: #3978ff;
+    filter: blur(150px);
+    opacity: .20;
+    top: 10%;
+    left: -100px;
+    z-index: -1;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    background: #a855f7;
+    filter: blur(150px);
+    opacity: .20;
+    bottom: 0;
+    right: 0;
+    z-index: -1;
+}
+
+/* Header */
+
+header {
+    padding: 25px;
+    text-align: center;
+    background: rgba(255,255,255,.06);
+    border-bottom: 1px solid rgba(255,255,255,.15);
+}
+
+header h1 {
+    font-size: 30px;
+    letter-spacing: 2px;
+    color: #fff;
+}
+
+header p {
+    color: #b8c7ed;
+    margin-top: 8px;
+}
+
+/* Navigation */
+
+nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 16px;
+    background: rgba(7,15,39,.85);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(15px);
+}
+
+nav button {
+    border: 1px solid #34456f;
+    background: #17264b;
+    color: white;
+    padding: 12px 17px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+nav button:hover {
+    background: #4776f5;
+    transform: translateY(-2px);
+}
+
+/* Main container */
+
+.container {
+    max-width: 1100px;
+    width: 92%;
+    margin: 35px auto;
+    padding: 30px;
+    border-radius: 18px;
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.15);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 15px 40px rgba(0,0,0,.25);
+}
+
+.section {
+    display: none;
+}
+
+#home {
+    display: block;
+}
+
+h2 {
+    color: #8eb4ff;
+    margin-bottom: 22px;
+    font-size: 27px;
+}
+
+h3 {
+    margin: 18px 0 12px;
+    color: #c3d4ff;
+}
+
+p {
+    line-height: 1.8;
+    color: #e1e8ff;
+}
+
+/* Input fields */
+
+input, select, textarea {
+    width: 100%;
+    padding: 14px;
+    margin: 9px 0;
+    background: rgba(255,255,255,.10);
+    color: white;
+    border: 1px solid #566a9b;
+    border-radius: 8px;
+    outline: none;
+    font-size: 15px;
+}
+
+select option {
+    background: #17264b;
+    color: white;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #79a5ff;
+    box-shadow: 0 0 8px #4776f5;
+}
+
+input::placeholder, textarea::placeholder {
+    color: #b9c5dd;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* Buttons */
+
+.action {
+    background: linear-gradient(135deg, #3478ff, #8155ed);
+    color: white;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 8px 4px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.action:hover {
+    opacity: .85;
+    transform: translateY(-2px);
+}
+
+.delete {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+.return {
+    background: #16a36b;
+    color: white;
+    border: none;
+    padding: 9px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Cards */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 18px;
+    margin: 25px 0;
+}
+
+.card {
+    background: linear-gradient(135deg, #263e78, #45316f);
+    padding: 25px;
+    border-radius: 13px;
+    border: 1px solid #687ab1;
+    transition: .3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card h3 {
+    font-size: 18px;
+    color: #d8e4ff;
+}
+
+.card h1 {
+    margin-top: 12px;
+    color: white;
+    font-size: 30px;
+}
+
+/* Book and material cards */
+
+.book {
+    background: rgba(31,54,103,.75);
+    border: 1px solid #506da8;
+    padding: 18px;
+    border-radius: 12px;
+    margin: 15px 0;
+}
+
+.book h3 {
+    color: #9fc0ff;
+}
+
+.book p {
+    margin: 5px 0;
+}
+
+.book a {
+    color: #9fc0ff;
+}
+
+/* Table */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #53648e;
+    text-align: left;
+}
+
+th {
+    background: #263e78;
+}
+
+td {
+    background: rgba(255,255,255,.05);
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    background: rgba(5,12,30,.9);
+    padding: 25px;
+    margin-top: 50px;
+    color: #b9c9ef;
+}
+
+#message {
+    margin-top: 12px;
+    color: #8fffc3;
+}
+
+@media(max-width:600px) {
+    header h1 {
+        font-size: 21px;
+    }
+
+    .container {
+        padding: 18px;
+    }
+
+    nav button {
+        padding: 9px;
+        font-size: 12px;
+    }
+
+    table {
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📚 SMART COLLEGE LIBRARY</h1>
+    <p>Your Knowledge. Your Library. Your Future.</p>
+</header>
+
+<nav>
+    <button onclick="show('home')">Home</button>
+    <button onclick="show('login')">Login</button>
+    <button onclick="show('register')">Register</button>
+    <button onclick="show('books')">Books</button>
+    <button onclick="show('admin')">Admin</button>
+    <button onclick="show('history')">History</button>
+    <button onclick="show('materials')">Materials</button>
+    <button onclick="show('profile')">Profile</button>
+    <button onclick="show('contact')">Contact</button>
+</nav>
+
+<!-- HOME -->
+
+<div class="container section" id="home">
+
+    <h2>Welcome to Smart Library 👋</h2>
+
+    <p>
+        A smart digital library platform designed to help
+        students and librarians manage books, borrowing,
+        returning and academic materials easily.
+    </p>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>📚 Total Books</h3>
+            <h1 id="totalBooks">0</h1>
+        </div>
+
+        <div class="card">
+            <h3>✅ Available Books</h3>
+            <h1 id="availableBooks">0</h1>
+        </div>
+
+        <div class="card">
+            <h3>📖 Issued Books</h3>
+            <h1 id="issuedBooks">0</h1>
+        </div>
+
+        <div class="card">
+            <h3>👨‍🎓 Students</h3>
+            <h1 id="totalStudents">0</h1>
+        </div>
+
+    </div>
+
+    <h3>Our Library Services</h3>
+
+    <p>
+        ✔ Online Book Search<br>
+        ✔ Student Registration and Login<br>
+        ✔ Book Issue and Return<br>
+        ✔ Automatic Fine Calculation<br>
+        ✔ Semester-wise Study Materials<br>
+        ✔ Borrowing History
+    </p>
+
+    <button class="action" onclick="show('books')">
+        Explore Books
+    </button>
+
+</div>
+
+<!-- LOGIN -->
+
+<div class="container section" id="login">
+
+    <h2>🔐 User Login</h2>
+
+    <input id="loginName" placeholder="Enter Username">
+
+    <input id="loginPassword" type="password"
+           placeholder="Enter Password">
+
+    <select id="role">
+        <option value="Student">Student</option>
+        <option value="Admin">Librarian Admin</option>
+    </select>
+
+    <button class="action" onclick="login()">Login</button>
+
+    <p id="loginMessage"></p>
+
+    <p>Admin Demo: admin / 1234</p>
+
+</div>
+
+<!-- REGISTER -->
+
+<div class="container section" id="register">
+
+    <h2>📝 Student Registration</h2>
+
+    <input id="regName" placeholder="Full Name">
+
+    <input id="regNumber" placeholder="Registration Number">
+
+    <input id="regEmail" type="email" placeholder="Email">
+
+    <input id="regPassword" type="password"
+           placeholder="Create Password">
+
+    <button class="action" onclick="register()">Register</button>
+
+    <p id="regMessage"></p>
+
+</div>
+
+<!-- BOOK SEARCH -->
+
+<div class="container section" id="books">
+
+    <h2>🔍 Search Books</h2>
+
+    <input id="searchBook"
+           placeholder="Search by Book Name or Author"
+           oninput="searchBooks()">
+
+    <div id="bookList"></div>
+
+</div>
+
+<!-- ADMIN -->
+
+<div class="container section" id="admin">
+
+    <h2>⚙ Librarian Admin Dashboard</h2>
+
+    <h3>Add New Book</h3>
+
+    <input id="bookName" placeholder="Book Name">
+
+    <input id="author" placeholder="Author Name">
+
+    <input id="bookId" placeholder="Book ID">
+
+    <button class="action" onclick="addBook()">Add Book</button>
+
+    <h3>Manage Inventory</h3>
+
+    <div id="adminBookList"></div>
+
+    <hr>
+
+    <h3>Issue Book</h3>
+
+    <input id="issueStudent"
+           placeholder="Student Registration Number">
+
+    <input id="issueBook" placeholder="Book Name or Book ID">
+
+    <button class="action" onclick="issueBook()">Issue Book</button>
+
+    <p id="issueMessage"></p>
+
+    <h3>Return Book</h3>
+
+    <input id="returnStudent"
+           placeholder="Student Registration Number">
+
+    <input id="returnBook" placeholder="Book Name or Book ID">
+
+    <button class="action" onclick="returnBook()">Return Book</button>
+
+    <p id="returnMessage"></p>
+
+    <h3>Issued Book Records</h3>
+
+    <div id="issuedList"></div>
+
+</div>
+
+<!-- HISTORY -->
+
+<div class="container section" id="history">
+
+    <h2>📖 My Borrowing History</h2>
+
+    <div id="historyList"></div>
+
+</div>
+
+<!-- MATERIALS -->
+
+<div class="container section" id="materials">
+
+    <h2>📂 Study Materials</h2>
+
+    <h3>Admin: Upload Material</h3>
+
+    <input id="materialTitle" placeholder="Material Name">
+
+    <select id="materialYear">
+        <option value="">Select Year</option>
+        <option>1st Year</option>
+        <option>2nd Year</option>
+        <option>3rd Year</option>
+        <option>4th Year</option>
+    </select>
+
+    <select id="materialSemester">
+        <option value="">Select Semester</option>
+        <option>Semester 1</option>
+        <option>Semester 2</option>
+        <option>Semester 3</option>
+        <option>Semester 4</option>
+        <option>Semester 5</option>
+        <option>Semester 6</option>
+        <option>Semester 7</option>
+        <option>Semester 8</option>
+    </select>
+
+    <input type="file" id="materialFile">
+
+    <button class="action" onclick="uploadMaterial()">
+        Upload Material
+    </button>
+
+    <hr>
+
+    <h3>Search Study Materials</h3>
+
+    <select id="searchYear">
+        <option value="">Select Year</option>
+        <option>1st Year</option>
+        <option>2nd Year</option>
+        <option>3rd Year</option>
+        <option>4th Year</option>
+    </select>
+
+    <select id="searchSemester">
+        <option value="">Select Semester</option>
+        <option>Semester 1</option>
+        <option>Semester 2</option>
+        <option>Semester 3</option>
+        <option>Semester 4</option>
+        <option>Semester 5</option>
+        <option>Semester 6</option>
+        <option>Semester 7</option>
+        <option>Semester 8</option>
+    </select>
+
+    <button class="action" onclick="searchMaterials()">
+        Search
+    </button>
+
+    <div id="materialList"></div>
+
+</div>
+
+<!-- PROFILE -->
+
+<div class="container section" id="profile">
+
+    <h2>👤 My Profile</h2>
+
+    <p>Name: <span id="profileName">Not Logged In</span></p>
+
+    <p>Registration Number:
+       <span id="profileReg">-</span></p>
+
+    <p>Email: <span id="profileEmail">-</span></p>
+
+    <button class="action" onclick="logout()">Logout</button>
+
+</div>
+
+<!-- CONTACT -->
+
+<div class="container section" id="contact">
+
+    <h2>📩 Contact Library</h2>
+
+    <input id="contactName" placeholder="Your Name">
+
+    <input id="contactEmail" type="email" placeholder="Your Email">
+
+    <textarea id="contactMessage"
+              placeholder="Enter Your Message"></textarea>
+
+    <button class="action" onclick="sendMessage()">Submit</button>
+
+    <p id="contactResult"></p>
+
+</div>
+
+<footer>
+    <h3>SMART COLLEGE LIBRARY MANAGEMENT SYSTEM</h3>
+    <p>Designed for Students and Librarians</p>
+    <p>© 2026 College Library</p>
+</footer>
+
+<script>
+
+// DATABASE USING LOCAL STORAGE
+
+function getData(key, fallback) {
+    try {
+        let value = JSON.parse(localStorage.getItem(key));
+        return value === null ? fallback : value;
+    } catch {
+        return fallback;
+    }
+}
+
+let books = getData("libraryBooks", [
+    {id:"B101",name:"Java Programming",author:"James Gosling",available:true},
+    {id:"B102",name:"Python Programming",author:"Guido van Rossum",available:true},
+    {id:"B103",name:"Web Technology",author:"Jon Duckett",available:true}
+]);
+
+let students = getData("libraryStudents", []);
+let history = getData("libraryHistory", []);
+let materials = getData("libraryMaterials", []);
+let messages = getData("libraryMessages", []);
+
+let currentUser = getData("libraryCurrentUser", null);
+
+function save() {
+    localStorage.setItem("libraryBooks",JSON.stringify(books));
+    localStorage.setItem("libraryStudents",JSON.stringify(students));
+    localStorage.setItem("libraryHistory",JSON.stringify(history));
+    localStorage.setItem("libraryMaterials",JSON.stringify(materials));
+    localStorage.setItem("libraryMessages",JSON.stringify(messages));
+    localStorage.setItem("libraryCurrentUser",JSON.stringify(currentUser));
+}
+
+// NAVIGATION
+
+function show(id) {
+    document.querySelectorAll(".section").forEach(s => {
+        s.style.display = "none";
+    });
+
+    document.getElementById(id).style.display = "block";
+
+    if(id === "home") updateDashboard();
+    if(id === "books") searchBooks();
+    if(id === "admin") displayAdmin();
+    if(id === "history") displayHistory();
+    if(id === "materials") displayMaterials();
+}
+
+// DASHBOARD
+
+function updateDashboard() {
+    totalBooks.innerText = books.length;
+    availableBooks.innerText = books.filter(b=>b.available).length;
+    issuedBooks.innerText = books.filter(b=>!b.available).length;
+    totalStudents.innerText = students.length;
+}
+
+// REGISTER
+
+function register() {
+    let name = regName.value.trim();
+    let reg = regNumber.value.trim();
+    let email = regEmail.value.trim();
+    let password = regPassword.value;
+
+    if(!name || !reg || !email || !password) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    if(students.some(s=>s.reg===reg)) {
+        alert("Registration number already exists");
+        return;
+    }
+
+    students.push({name,reg,email,password});
+
+    save();
+
+    regMessage.innerText = "Registration Successful!";
+
+    regName.value = "";
+    regNumber.value = "";
+    regEmail.value = "";
+    regPassword.value = "";
+
+    updateDashboard();
+}
+
+// LOGIN
+
+function login() {
+    let name = loginName.value.trim();
+    let password = loginPassword.value;
+    let selectedRole = role.value;
+
+    if(selectedRole === "Admin") {
+        if(name === "admin" && password === "1234") {
+            currentUser = {name:"Librarian Admin",role:"Admin"};
+            save();
+            alert("Admin Login Successful!");
+            show("admin");
+            return;
+        }
+    } else {
+        let student = students.find(s =>
+            s.name === name && s.password === password
+        );
+
+        if(student) {
+            currentUser = {...student,role:"Student"};
+            save();
+            alert("Student Login Successful!");
+            showProfile();
+            return;
+        }
+    }
+
+    loginMessage.innerText = "Invalid Username or Password!";
+}
+
+// ACCESS CONTROL
+
+function requireAdmin() {
+    if(!currentUser || currentUser.role !== "Admin") {
+        alert("Please login as Librarian Admin first!");
+        show("login");
+        return false;
+    }
+    return true;
+}
+
+function requireStudent() {
+    if(!currentUser || currentUser.role !== "Student") {
+        alert("Please login as a student first!");
+        show("login");
+        return false;
+    }
+    return true;
+}
+
+// PROFILE
+
+function showProfile() {
+    profileName.innerText = currentUser.name;
+    profileReg.innerText = currentUser.reg;
+    profileEmail.innerText = currentUser.email;
+    show("profile");
+}
+
+function logout() {
+    currentUser = null;
+    save();
+    alert("Logged out successfully!");
+    show("home");
+}
+
+// BOOK SEARCH
+
+function searchBooks() {
+    let query = document.getElementById("searchBook").value.toLowerCase();
+
+    let result = books.filter(b =>
+        b.name.toLowerCase().includes(query) ||
+        b.author.toLowerCase().includes(query) ||
+        b.id.toLowerCase().includes(query)
+    );
+
+    bookList.innerHTML = result.map(b=>`
+        <div class="book">
+            <h3>${b.name}</h3>
+            <p>Book ID: ${b.id}</p>
+            <p>Author: ${b.author}</p>
+            <p>Status: ${b.available?"Available":"Issued"}</p>
+        </div>
+    `).join("") || "No books found.";
+}
+
+// ADD BOOK
+
+function addBook() {
+    if(!requireAdmin()) return;
+
+    let name = bookName.value.trim();
+    let authorName = author.value.trim();
+    let id = bookId.value.trim();
+
+    if(!name || !authorName || !id) {
+        alert("Enter all book details");
+        return;
+    }
+
+    if(books.some(b=>b.id.toLowerCase()===id.toLowerCase())) {
+        alert("Book ID already exists");
+        return;
+    }
+
+    books.push({
+        id:id,
+        name:name,
+        author:authorName,
+        available:true
+    });
+
+    save();
+
+    bookName.value="";
+    author.value="";
+    bookId.value="";
+
+    alert("Book added successfully!");
+    displayAdmin();
+}
+
+// UPDATE BOOK
+
+function updateBook(index) {
+    if(!requireAdmin()) return;
+
+    let newName = prompt("Enter new book name",books[index].name);
+    if(newName && newName.trim()) {
+        books[index].name=newName.trim();
+        save();
+        displayAdmin();
+    }
+}
+
+// DELETE BOOK
+
+function deleteBook(index) {
+    if(!requireAdmin()) return;
+
+    if(!books[index].available) {
+        alert("Return the book before deleting!");
+        return;
+    }
+
+    if(confirm("Delete this book?")) {
+        books.splice(index,1);
+        save();
+        displayAdmin();
+    }
+}
+
+// ADMIN INVENTORY
+
+function displayAdmin() {
+    if(!currentUser || currentUser.role!=="Admin") return;
+
+    adminBookList.innerHTML = books.map((b,i)=>`
+        <div class="book">
+            <h3>${b.name}</h3>
+            <p>ID: ${b.id} | Author: ${b.author}</p>
+            <p>Status: ${b.available?"Available":"Issued"}</p>
+            <button class="action" onclick="updateBook(${i})">Update</button>
+            <button class="delete" onclick="deleteBook(${i})">Delete</button>
+        </div>
+    `).join("") || "No books available.";
+
+    displayIssued();
+}
+
+// ISSUE BOOK
+
+function issueBook() {
+    if(!requireAdmin()) return;
+
+    let studentReg = issueStudent.value.trim();
+    let query = issueBookInput();
+
+    let student = students.find(s=>s.reg===studentReg);
+
+    let book = books.find(b=>
+        b.id.toLowerCase()===query.toLowerCase() ||
+        b.name.toLowerCase()===query.toLowerCase()
+    );
+
+    if(!student || !book) {
+        alert("Enter a registered student and valid book");
+        return;
+    }
+
+    if(!book.available) {
+        alert("Book is already issued!");
+        return;
+    }
+
+    let issueDate = new Date();
+    let dueDate = new Date();
+    dueDate.setDate(dueDate.getDate()+14);
+
+    book.available=false;
+
+    history.push({
+        student:student.reg,
+        bookId:book.id,
+        book:book.name,
+        issue:issueDate.toISOString(),
+        due:dueDate.toISOString(),
+        returned:false,
+        fine:0
+    });
+
+    save();
+
+    issueMessage.innerText = "Book issued successfully!";
+    issueStudent.value="";
+    document.getElementById("issueBook").value="";
+
+    displayAdmin();
+    updateDashboard();
+}
+
+function issueBookInput() {
+    return document.getElementById("issueBook").value.trim();
+}
+
+// RETURN BOOK
+
+function returnBook() {
+    if(!requireAdmin()) return;
+
+    let studentReg = returnStudent.value.trim();
+    let query = document.getElementById("returnBook").value.trim();
+
+    let record = history.find(h=>
+        h.student===studentReg &&
+        (h.bookId.toLowerCase()===query.toLowerCase() ||
+         h.book.toLowerCase()===query.toLowerCase()) &&
+        !h.returned
+    );
+
+    if(!record) {
+        returnMessage.innerText="No matching issued book found!";
+        return;
+    }
+
+    let today = new Date();
+    let due = new Date(record.due);
+
+    let lateDays = Math.max(0,Math.ceil((today-due)/86400000));
+
+    record.fine = lateDays*5;
+    record.returned=true;
+    record.returnDate=today.toISOString();
+
+    let book = books.find(b=>b.id===record.bookId);
+    if(book) book.available=true;
+
+    save();
+
+    returnMessage.innerText =
+        "Book returned! Fine: ₹"+record.fine;
+
+    returnStudent.value="";
+    document.getElementById("returnBook").value="";
+
+    displayAdmin();
+    updateDashboard();
+}
+
+// ISSUED RECORDS
+
+function displayIssued() {
+    issuedList.innerHTML = history.map(h=>`
+        <div class="book">
+            <h3>${h.book}</h3>
+            <p>Student Registration: ${h.student}</p>
+            <p>Issue Date: ${new Date(h.issue).toLocaleDateString()}</p>
+            <p>Due Date: ${new Date(h.due).toLocaleDateString()}</p>
+            <p>Status: ${h.returned?"Returned":"Issued"}</p>
+            <p>Fine: ₹${h.fine}</p>
+        </div>
+    `).join("") || "No issued records.";
+}
+
+// STUDENT BORROW HISTORY
+
+function displayHistory() {
+    if(!requireStudent()) return;
+
+    let records = history.filter(h=>h.student===currentUser.reg);
+
+    historyList.innerHTML = records.map(h=>{
+        let lateDays = h.returned ? 0 :
+            Math.max(0,Math.ceil((Date.now()-new Date(h.due))/86400000));
+
+        let fine = h.returned ? h.fine : lateDays*5;
+
+        return `
+            <div class="book">
+                <h3>${h.book}</h3>
+                <p>Issue Date: ${new Date(h.issue).toLocaleDateString()}</p>
+                <p>Expected Return: ${new Date(h.due).toLocaleDateString()}</p>
+                <p>Status: ${h.returned?"Returned":"Issued"}</p>
+                <p>Current Fine: ₹${fine}</p>
+            </div>
+        `;
+    }).join("") || "No borrowing history found.";
+}
+
+// MATERIAL UPLOAD
+
+function uploadMaterial() {
+    if(!requireAdmin()) return;
+
+    let title = materialTitle.value.trim();
+    let year = materialYear.value;
+    let semester = materialSemester.value;
+    let file = materialFile.files[0];
+
+    if(!title || !year || !semester || !file) {
+        alert("Please enter all material details and select a file");
+        return;
+    }
+
+    if(file.size>2*1024*1024) {
+        alert("File size must be below 2 MB for this demo");
+        return;
+    }
+
+    let reader = new FileReader();
+
+    reader.onload = function() {
+        materials.push({
+            title:title,
+            year:year,
+            semester:semester,
+            fileName:file.name,
+            data:reader.result
+        });
+
+        save();
+
+        alert("Material uploaded successfully!");
+        materialTitle.value="";
+        materialFile.value="";
+        displayMaterials();
+    };
+
+    reader.readAsDataURL(file);
+}
+
+// SEARCH MATERIALS
+
+function searchMaterials() {
+    let year = searchYear.value;
+    let semester = searchSemester.value;
+
+    if(!year || !semester) {
+        alert("Select Year and Semester");
+        return;
+    }
+
+    let result = materials.filter(m=>
+        m.year===year && m.semester===semester
+    );
+
+    materialList.innerHTML = result.map(m=>`
+        <div class="book">
+            <h3>${m.title}</h3>
+            <p>${m.year} - ${m.semester}</p>
+            <p>${m.fileName}</p>
+            <a href="${m.data}" download="${m.fileName}">
+                Download Material
+            </a>
+        </div>
+    `).join("") || "No materials found.";
+}
+
+function displayMaterials() {
+    materialList.innerHTML="";
+}
+
+// CONTACT
+
+function sendMessage() {
+    let name = contactName.value.trim();
+    let email = contactEmail.value.trim();
+    let message = contactMessage.value.trim();
+
+    if(!name || !email || !message) {
+        alert("Please complete all fields");
+        return;
+    }
+
+    messages.push({name,email,message,date:new Date().toISOString()});
+
+    save();
+
+    contactResult.innerText="Your message has been submitted!";
+    contactName.value="";
+    contactEmail.value="";
+    contactMessage.value="";
+}
+
+// INITIALIZE
+
+save();
+updateDashboard();
+
+</script>
+
+</body>
+</html>
