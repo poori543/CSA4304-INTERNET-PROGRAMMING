@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCare Hospital Appointment System</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f0f7fb;color:#19344b}
+header{text-align:center;padding:35px;background:linear-gradient(120deg,#087e8b,#36b5b0);color:white}
+header h1{font-size:35px;margin:0}
+nav{background:#07515d;text-align:center;padding:15px;position:sticky;top:0;z-index:2}
+nav a{color:white;text-decoration:none;margin:12px;font-weight:bold}
+.container{max-width:1050px;margin:25px auto;padding:15px}
+section{background:white;padding:22px;margin-bottom:22px;border-radius:13px;box-shadow:0 3px 12px #d6e5e9}
+h2{color:#087e8b}
+.doctors{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{text-align:center;background:#effafa;padding:15px;border-radius:12px}
+.card img{width:100%;height:150px;object-fit:cover;border-radius:10px}
+.price{font-weight:bold;color:#087e8b}
+input,select,textarea{padding:11px;margin:7px;border:1px solid #b8d3d9;border-radius:7px}
+button{padding:11px 16px;border:0;border-radius:7px;background:#078b94;color:white;cursor:pointer}
+button:hover{background:#07515d}
+.message{white-space:pre-line;color:#07804b;font-weight:bold}
+.item{border-bottom:1px solid #ddd;padding:12px}
+footer{text-align:center;padding:20px;background:#07515d;color:white}
+@media(max-width:600px){nav a{display:inline-block;margin:7px;font-size:13px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🏥 MediCare Hospital</h1>
+<p>Your Health, Our Priority | Quality Healthcare for Everyone</p>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#doctors">Doctors</a>
+<a href="#booking">Book Appointment</a>
+<a href="#appointments">My Appointments</a>
+<a href="#admin">Admin</a>
+</nav>
+
+<div class="container">
+
+<section id="home">
+<h2>Welcome to MediCare Hospital</h2>
+<p>We provide quality healthcare with experienced doctors and modern medical facilities. Book your appointment online without waiting in long queues.</p>
+<h3>Our Facilities</h3>
+<p>✔ General Consultation &nbsp; ✔ Emergency Care</p>
+<p>✔ Cardiology &nbsp; ✔ Dermatology &nbsp; ✔ Pediatrics</p>
+</section>
+
+<section id="doctors">
+<h2>👨‍⚕️ Our Specialist Doctors</h2>
+<div class="doctors" id="doctorList"></div>
+</section>
+
+<section id="booking">
+<h2>📅 Book Hospital Appointment</h2>
+
+<input id="patient" placeholder="Patient Name">
+<input id="phone" type="tel" placeholder="Mobile Number">
+<br>
+
+<select id="department" onchange="updateDoctors()">
+<option value="">Select Department</option>
+<option>Cardiology</option>
+<option>Dermatology</option>
+<option>Pediatrics</option>
+<option>General Medicine</option>
+</select>
+
+<select id="doctor">
+<option value="">Select Doctor</option>
+</select>
+
+<br>
+<label>Appointment Date:</label>
+<input type="date" id="date">
+
+<select id="time">
+<option value="">Select Time</option>
+<option>09:00 AM</option>
+<option>10:00 AM</option>
+<option>11:00 AM</option>
+<option>12:00 PM</option>
+<option>02:00 PM</option>
+<option>03:00 PM</option>
+<option>04:00 PM</option>
+</select>
+
+<br>
+<textarea id="reason" placeholder="Reason for appointment (optional)" rows="3" style="width:90%"></textarea>
+<br>
+
+<button onclick="bookAppointment()">Book Appointment</button>
+<p id="bookingMessage" class="message"></p>
+</section>
+
+<section id="appointments">
+<h2>📋 My Appointments</h2>
+<input id="searchPhone" placeholder="Enter registered mobile number">
+<button onclick="viewAppointments()">View Appointments</button>
+<div id="appointmentList"></div>
+</section>
+
+<section id="admin">
+<h2>🔐 Admin Dashboard</h2>
+<input id="adminUser" placeholder="Username">
+<input id="adminPass" type="password" placeholder="Password">
+<button onclick="adminLogin()">Login</button>
+<p id="adminMessage" class="message"></p>
+
+<div id="adminPanel" style="display:none">
+<h3>Add New Doctor</h3>
+<input id="newDoctor" placeholder="Doctor Name">
+<input id="newDepartment" placeholder="Specialization">
+<input id="newImage" placeholder="Image URL (optional)">
+<button onclick="addDoctor()">Add Doctor</button>
+
+<h3>Manage Appointments</h3>
+<div id="adminAppointments"></div>
+</div>
+</section>
+
+</div>
+
+<footer>
+<p>© 2026 MediCare Hospital | Online Appointment Booking System</p>
+<p>Healthcare with Care ❤️</p>
+</footer>
+
+<script>
+let doctors=[
+{id:1,name:"Dr. Arjun",department:"Cardiology",image:"https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=500"},
+{id:2,name:"Dr. Priya",department:"Dermatology",image:"https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=500"},
+{id:3,name:"Dr. Kumar",department:"Pediatrics",image:"https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=500"},
+{id:4,name:"Dr. Meena",department:"General Medicine",image:"https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=500"}
+];
+
+let appointments=JSON.parse(localStorage.getItem("hospitalAppointments"))||[];
+let admin=false;
+
+function save(){
+localStorage.setItem("hospitalAppointments",JSON.stringify(appointments));
+}
+
+function displayDoctors(){
+document.getElementById("doctorList").innerHTML=doctors.map(d=>`
+<div class="card">
+<img src="${d.image}" alt="${d.name}"
+onerror="this.src='https://placehold.co/400x200?text=Doctor'">
+<h3>${d.name}</h3>
+<p>${d.department}</p>
+<button onclick="selectDoctor(${d.id})">Book Appointment</button>
+</div>`).join("");
+
+updateDoctors();
+}
+
+function updateDoctors(){
+let dep=document.getElementById("department").value;
+let list=doctors.filter(d=>!dep||d.department===dep);
+
+document.getElementById("doctor").innerHTML=
+'<option value="">Select Doctor</option>'+
+list.map(d=>`<option value="${d.id}">${d.name}</option>`).join("");
+}
+
+function selectDoctor(id){
+let d=doctors.find(x=>x.id===id);
+document.getElementById("department").value=d.department;
+updateDoctors();
+document.getElementById("doctor").value=id;
+document.getElementById("booking").scrollIntoView({behavior:"smooth"});
+}
+
+document.getElementById("date").min=new Date().toLocaleDateString("en-CA");
+
+function bookAppointment(){
+let name=document.getElementById("patient").value.trim();
+let phone=document.getElementById("phone").value.trim();
+let department=document.getElementById("department").value;
+let doctorId=Number(document.getElementById("doctor").value);
+let date=document.getElementById("date").value;
+let time=document.getElementById("time").value;
+let reason=document.getElementById("reason").value.trim();
+
+let doctor=doctors.find(d=>d.id===doctorId);
+
+if(!name||!phone||!department||!doctor||!date||!time){
+alert("Please fill all required details.");
+return;
+}
+
+if(!/^[0-9]{10}$/.test(phone)){
+alert("Enter a valid 10-digit mobile number.");
+return;
+}
+
+if(date<new Date().toLocaleDateString("en-CA")){
+alert("Please select today or a future date.");
+return;
+}
+
+let exists=appointments.some(a=>
+a.doctor===doctor.name&&a.date===date&&
+a.time===time&&a.status==="Confirmed");
+
+if(exists){
+alert("This doctor is already booked at this time. Select another slot.");
+return;
+}
+
+let appointment={
+id:"MC"+Date.now().toString().slice(-7),
+name,phone,department,
+doctor:doctor.name,date,time,reason,
+status:"Confirmed"
+};
+
+appointments.push(appointment);
+save();
+showAdminAppointments();
+
+document.getElementById("bookingMessage").innerText=
+"Appointment booked successfully!"+
+"\nAppointment ID: "+appointment.id+
+"\nPatient: "+name+
+"\nDoctor: "+doctor.name+
+"\nDepartment: "+department+
+"\nDate: "+date+
+"\nTime: "+time;
+}
+
+function viewAppointments(){
+let phone=document.getElementById("searchPhone").value.trim();
+
+if(!/^[0-9]{10}$/.test(phone)){
+alert("Enter your registered 10-digit mobile number.");
+return;
+}
+
+let list=appointments.filter(a=>a.phone===phone);
+let box=document.getElementById("appointmentList");
+
+box.innerHTML=list.length?list.map(a=>`
+<div class="item">
+<h3>Appointment ID: ${a.id}</h3>
+<p>Patient: ${a.name}</p>
+<p>Doctor: ${a.doctor}</p>
+<p>Department: ${a.department}</p>
+<p>Date: ${a.date} | Time: ${a.time}</p>
+<p>Status: ${a.status}</p>
+${a.status==="Confirmed"?
+`<button onclick="cancelAppointment('${a.id}')">Cancel Appointment</button>`:""}
+</div>`).join(""):"No appointments found.";
+}
+
+function cancelAppointment(id){
+let a=appointments.find(x=>x.id===id);
+if(a&&a.status==="Confirmed"){
+a.status="Cancelled";
+save();
+viewAppointments();
+showAdminAppointments();
+}
+}
+
+function adminLogin(){
+let u=document.getElementById("adminUser").value;
+let p=document.getElementById("adminPass").value;
+
+if(u==="admin"&&p==="admin123"){
+admin=true;
+document.getElementById("adminMessage").innerText="Admin login successful!";
+document.getElementById("adminPanel").style.display="block";
+showAdminAppointments();
+}else{
+document.getElementById("adminMessage").innerText="Invalid login details!";
+}
+}
+
+function addDoctor(){
+if(!admin)return;
+
+let name=document.getElementById("newDoctor").value.trim();
+let department=document.getElementById("newDepartment").value.trim();
+let image=document.getElementById("newImage").value.trim();
+
+if(!name||!department){
+alert("Enter doctor name and specialization.");
+return;
+}
+
+doctors.push({
+id:Math.max(...doctors.map(d=>d.id),0)+1,
+name,department,
+image:image||"https://placehold.co/400x200?text=Doctor"
+});
+
+displayDoctors();
+alert("New doctor added successfully!");
+
+document.getElementById("newDoctor").value="";
+document.getElementById("newDepartment").value="";
+document.getElementById("newImage").value="";
+}
+
+function showAdminAppointments(){
+if(!admin)return;
+
+document.getElementById("adminAppointments").innerHTML=
+appointments.length?appointments.map(a=>`
+<div class="item">
+<strong>${a.id} - ${a.name}</strong>
+<p>${a.doctor} | ${a.department}</p>
+<p>${a.date} at ${a.time}</p>
+<p>Status: ${a.status}</p>
+${a.status==="Confirmed"?
+`<button onclick="adminCancel('${a.id}')">Cancel Appointment</button>`:""}
+</div>`).join(""):"No appointments available.";
+}
+
+function adminCancel(id){
+let a=appointments.find(x=>x.id===id);
+if(a){
+a.status="Cancelled";
+save();
+showAdminAppointments();
+}
+}
+
+displayDoctors();
+</script>
+
+</body>
+</html>
