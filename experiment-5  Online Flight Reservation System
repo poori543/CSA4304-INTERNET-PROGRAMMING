@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyWings - Flight Reservation</title>
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    scroll-behavior: smooth;
+}
+body {
+    margin: 0;
+    background: #f2f6fc;
+    color: #17233c;
+}
+/* Navigation */
+nav {
+    background: #071b3b;
+    color: white;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #ffc857;
+}
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 9px;
+    font-size: 14px;
+}
+nav a:hover {
+    color: #ffc857;
+}
+/* Hero */
+.hero {
+    min-height: 440px;
+    padding: 65px 7%;
+    color: white;
+    background:
+    linear-gradient(90deg,rgba(3,17,43,.92),rgba(3,17,43,.25)),
+    url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1600")
+    center/cover;
+}
+.hero h1 {
+    font-size: 45px;
+    max-width: 600px;
+}
+.hero p {
+    font-size: 18px;
+}
+/* Search */
+.search {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: 950px;
+    margin-top: 30px;
+}
+input, select {
+    padding: 12px;
+    border: 1px solid #ccd4e0;
+    border-radius: 7px;
+    min-width: 140px;
+}
+.search input, .search select {
+    flex: 1;
+}
+button {
+    padding: 12px 19px;
+    background: #ffad33;
+    color: #102447;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+button:hover {
+    background: #ffd078;
+}
+.blue {
+    background: #124a85;
+    color: white;
+}
+.red {
+    background: #d94343;
+    color: white;
+}
+/* Sections */
+.section {
+    padding: 25px 6%;
+}
+.section h2 {
+    color: #123e70;
+    text-align: center;
+}
+.box {
+    background: white;
+    padding: 23px;
+    margin: 20px auto;
+    max-width: 1050px;
+    border-radius: 13px;
+    box-shadow: 0 3px 15px #d9e1ed;
+}
+.form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.form input, .form select {
+    flex: 1;
+}
+.flight {
+    background: white;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 12px;
+    border: 1px solid #dce4ef;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+.flight h3 {
+    color: #124a85;
+}
+.price {
+    font-size: 22px;
+    color: #087b55;
+    font-weight: bold;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+}
+th, td {
+    border: 1px solid #d5dce7;
+    padding: 12px;
+    text-align: center;
+}
+th {
+    background: #123e70;
+    color: white;
+}
+.hidden {
+    display: none;
+}
+footer {
+    background: #071b3b;
+    color: white;
+    text-align: center;
+    padding: 30px;
+    margin-top: 35px;
+}
+.note {
+    background: #fff4d9;
+    padding: 12px;
+    border-radius: 8px;
+    color: #664500;
+    font-size: 14px;
+}
+@media(max-width:650px) {
+    .hero h1 { font-size: 32px; }
+    nav { justify-content: center; }
+    .search { flex-direction: column; }
+    .search input, .search select { width: 100%; }
+    table { font-size: 12px; }
+    th, td { padding: 7px; }
+}
+</style>
+</head>
+<body>
+<!-- NAVIGATION -->
+<nav>
+    <div class="logo">✈ SKY WINGS</div>
+    <div>
+        <a href="#home">Home</a>
+        <a href="#search">Flights</a>
+        <a href="#login">Login</a>
+        <a href="#tickets">My Tickets</a>
+        <a href="#admin">Admin</a>
+    </div>
+</nav>
+<!-- HOME PAGE -->
+<section class="hero" id="home">
+    <h1>Explore The World With SkyWings</h1>
+    <p>Your journey begins here. Fly higher, travel smarter!</p>
+    <div class="search" id="search">
+        <input id="from" placeholder="From City">
+        <input id="to" placeholder="To City">
+        <input type="date" id="date">
+        <select id="travelClass">
+            <option>Economy</option>
+            <option>Business</option>
+            <option>First Class</option>
+        </select>
+        <button onclick="searchFlights()">Search Flights</button>
+    </div>
+</section>
+<!-- REGISTRATION -->
+<section class="section" id="login">
+<div class="box">
+    <h2>👤 Passenger Registration</h2>
+    <div class="form">
+        <input id="regname" placeholder="Full Name">
+        <input id="regemail" type="email" placeholder="Email">
+        <input id="regpass" type="password" placeholder="Password">
+        <button onclick="register()">Register</button>
+    </div>
+    <p id="regmsg"></p>
+    <hr>
+    <h2>🔐 Passenger Login</h2>
+    <div class="form">
+        <input id="email" placeholder="Email">
+        <input id="password" type="password" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <button class="blue" onclick="forgotPassword()">Forgot Password?</button>
+    </div>
+    <p id="loginmsg"></p>
+</div>
+</section>
+<!-- AVAILABLE FLIGHTS -->
+<section class="section">
+<div class="box">
+    <h2>🛫 Available Flights</h2>
+    <p id="flightmsg">Search a route to see matching flights.</p>
+    <div id="flightlist"></div>
+</div>
+</section>
+<!-- BOOK TICKET -->
+<section class="section" id="booking">
+<div class="box">
+    <h2>🎫 Book Your Flight Ticket</h2>
+    <div class="form">
+        <input id="selectedFlight" type="number"
+        placeholder="Flight ID">
+        <input id="passenger" placeholder="Passenger Name">
+        <input id="age" type="number" placeholder="Age">
+        <select id="gender">
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+        </select>
+        <select id="bookClass">
+            <option>Economy</option>
+            <option>Business</option>
+            <option>First Class</option>
+        </select>
+        <select id="payment">
+            <option>UPI (Demo)</option>
+            <option>Card (Demo)</option>
+            <option>Offline Payment</option>
+        </select>
+        <button onclick="bookTicket()">Confirm Booking & Pay</button>
+    </div>
+    <p id="bookmsg"></p>
+    <p class="note">Payment is simulated for this college lab demonstration. No real money is collected.</p>
+</div>
+</section>
+<!-- MY TICKETS -->
+<section class="section" id="tickets">
+<div class="box">
+    <h2>🎟 My Tickets / Booking History</h2>
+    <button class="blue" onclick="showTickets()">View My Tickets</button>
+    <div id="mytickets"></div>
+</div>
+</section>
+
+<!-- PNR STATUS -->
+<section class="section">
+<div class="box">
+    <h2>🔎 Check Booking Status</h2>
+    <div class="form">
+        <input id="pnr" placeholder="Enter PNR Number">
+        <button onclick="checkPNR()">Check Status</button>
+    </div>
+    <p id="pnrmsg"></p>
+</div>
+</section>
+<!-- CANCEL TICKET -->
+<section class="section">
+<div class="box">
+    <h2>❌ Cancel Ticket</h2>
+    <input id="cancelpnr" placeholder="Enter PNR Number">
+    <button class="red" onclick="cancelTicket()">Cancel Ticket</button>
+    <p id="cancelmsg"></p>
+</div>
+</section>
+<!-- FEEDBACK -->
+<section class="section">
+<div class="box">
+    <h2>⭐ Customer Feedback</h2>
+    <input id="feedback" placeholder="Write your feedback">
+    <button onclick="addFeedback()">Submit Feedback</button>
+    <div id="feedbacklist"></div>
+</div>
+</section>
+
+<!-- ADMIN PANEL -->
+<section class="section" id="admin">
+<div class="box">
+    <h2>⚙️ Administrator Login</h2>
+    <input id="adminuser" placeholder="Admin Username">
+    <input id="adminpass" type="password" placeholder="Admin Password">
+    <button onclick="adminLogin()">Admin Login</button>
+    <p id="adminmsg"></p>
+
+    <div id="adminpanel" class="hidden">
+        <hr>
+        <h2>Add New Flight</h2>
+        <div class="form">
+            <input id="newname" placeholder="Airline Name">
+            <input id="newfrom" placeholder="From City">
+            <input id="newto" placeholder="To City">
+            <input id="newprice" type="number" placeholder="Fare">
+            <input id="newseats" type="number" placeholder="Seats">
+            <button onclick="addFlight()">Add Flight</button>
+        </div>
+        <h2>Admin Booking Report</h2>
+        <button class="blue" onclick="adminReport()">Generate Report</button>
+        <div id="report"></div>
+    </div>
+</div>
+</section>
+<footer>
+    <h2>✈ SKY WINGS AIRLINES</h2>
+    <p>Fly Safe | Fly Smart | Fly Happy</p>
+    <p>Contact: support@skywings.com</p>
+    <p>© 2026 SkyWings Flight Reservation System</p>
+</footer>
+<script>
+// Sample flight information
+let flights = [
+ {id:1,name:"Air India",from:"Chennai",to:"Delhi",
+ price:4500,seats:30},
+ {id:2,name:"IndiGo",from:"Chennai",to:"Mumbai",
+ price:3800,seats:25},
+ {id:3,name:"Vistara",from:"Bangalore",to:"Delhi",
+ price:5200,seats:20},
+ {id:4,name:"Air India",from:"Hyderabad",to:"Chennai",
+ price:3200,seats:18}
+];
+
+let users = [];
+let bookings = [];
+let feedbacks = [];
+let currentUser = "";
+let pnrCount = 100001;
+let adminLogged = false;
+
+// Registration
+function register() {
+    let name = document.getElementById("regname").value.trim();
+    let email = document.getElementById("regemail").value.trim();
+    let pass = document.getElementById("regpass").value;
+
+    if(!name || !email || !pass) {
+        alert("Please fill all registration details");
+        return;
+    }
+
+    if(users.some(u => u.email === email)) {
+        alert("Email already registered");
+        return;
+    }
+
+    users.push({name,email,pass});
+
+    document.getElementById("regmsg").innerHTML =
+        "Registration successful! Please login.";
+
+    document.getElementById("email").value = email;
+}
+
+// Login
+function login() {
+    let email = document.getElementById("email").value.trim();
+    let pass = document.getElementById("password").value;
+
+    let user = users.find(u => u.email === email && u.pass === pass);
+
+    if(user) {
+        currentUser = user.email;
+        document.getElementById("loginmsg").innerHTML =
+            "Welcome, " + user.name + "! Login successful.";
+    } else {
+        alert("Invalid login details. Register first.");
+    }
+}
+
+// Forgot password demonstration
+function forgotPassword() {
+    let email = document.getElementById("email").value.trim();
+    let user = users.find(u => u.email === email);
+
+    alert(user ?
+        "Demo: Your registered password is " + user.pass :
+        "Enter a registered email first.");
+}
+
+// Search flights
+function searchFlights() {
+    let from = document.getElementById("from").value.trim().toLowerCase();
+    let to = document.getElementById("to").value.trim().toLowerCase();
+    let date = document.getElementById("date").value;
+
+    if(!from || !to || !date) {
+        alert("Enter source, destination and journey date");
+        return;
+    }
+    if(new Date(date + "T00:00:00") < new Date(new Date().toDateString())) {
+        alert("Select a current or future journey date");
+        return;
+    }
+
+    let result = flights.filter(f =>
+        f.from.toLowerCase() === from &&
+        f.to.toLowerCase() === to &&
+        f.seats > 0
+    );
+
+    document.getElementById("flightlist").innerHTML = "";
+
+    if(result.length === 0) {
+        document.getElementById("flightmsg").innerHTML =
+            "No available flights found for this route.";
+        return;
+    }
+
+    document.getElementById("flightmsg").innerHTML =
+        result.length + " flight(s) available.";
+
+    result.forEach(f => {
+        document.getElementById("flightlist").innerHTML += `
+        <div class="flight">
+            <div>
+                <h3>✈ ${f.name}</h3>
+                <p>${f.from} → ${f.to}</p>
+                <p>Available Seats: ${f.seats}</p>
+                <p>Flight ID: ${f.id}</p>
+            </div>
+            <div>
+                <p class="price">₹${f.price}</p>
+                <button onclick="selectFlight(${f.id})">
+                Select Flight</button>
+            </div>
+        </div>`;
+    });
+}
+
+// Select flight
+function selectFlight(id) {
+    document.getElementById("selectedFlight").value = id;
+    document.getElementById("booking").scrollIntoView();
+}
+
+// Book flight
+function bookTicket() {
+    if(!currentUser) {
+        alert("Please login before booking");
+        return;
+    }
+
+    let id = Number(document.getElementById("selectedFlight").value);
+    let name = document.getElementById("passenger").value.trim();
+    let age = Number(document.getElementById("age").value);
+    let cls = document.getElementById("bookClass").value;
+    let payment = document.getElementById("payment").value;
+
+    let flight = flights.find(f => f.id === id);
+
+    if(!flight || !name || !age || age < 1 || age > 120) {
+        alert("Enter valid flight and passenger details");
+        return;
+    }
+
+    if(flight.seats <= 0) {
+        alert("No seats available");
+        return;
+    }
+
+    let multiplier = cls === "Business" ? 2 :
+                     cls === "First Class" ? 3 : 1;
+
+    let fare = flight.price * multiplier;
+    let pnr = pnrCount++;
+
+    flight.seats--;
+
+    let booking = {
+        pnr,
+        user:currentUser,
+        name,
+        age,
+        flight:flight.name,
+        from:flight.from,
+        to:flight.to,
+        cls,
+        fare,
+        payment,
+        status:"Confirmed"
+    };
+
+    bookings.push(booking);
+
+    document.getElementById("bookmsg").innerHTML =
+        "<h3>🎉 Booking Successful!</h3>" +
+        "Passenger: " + name +
+        "<br>Flight: " + flight.name +
+        "<br>Class: " + cls +
+        "<br>PNR: " + pnr +
+        "<br>Total Fare: ₹" + fare +
+        "<br>Payment: " + payment +
+        "<br>Status: Confirmed";
+}
+
+// My tickets
+function showTickets() {
+    if(!currentUser) {
+        alert("Please login first");
+        return;
+    }
+
+    let my = bookings.filter(b => b.user === currentUser);
+    let output = "<table><tr><th>PNR</th><th>Passenger</th><th>Flight</th><th>Fare</th><th>Status</th><th>Print</th></tr>";
+
+    my.forEach(b => {
+        output += `<tr>
+        <td>${b.pnr}</td>
+        <td>${b.name}</td>
+        <td>${b.flight}</td>
+        <td>₹${b.fare}</td>
+        <td>${b.status}</td>
+        <td><button onclick="printTicket(${b.pnr})">Print</button></td>
+        </tr>`;
+    });
+
+    document.getElementById("mytickets").innerHTML =
+        my.length ? output + "</table>" : "No bookings found.";
+}
+// Print ticket
+function printTicket(pnr) {
+    let b = bookings.find(x => x.pnr === pnr && x.user === currentUser);
+    if(!b) return;
+    let w = window.open("", "_blank");
+    w.document.write(`
+    <html><head><title>Flight Ticket</title></head>
+    <body style="font-family:Arial;padding:30px">
+    <h1>✈ SKY WINGS - E TICKET</h1>
+    <hr>
+    <h2>PNR: ${b.pnr}</h2>
+    <p>Passenger: ${b.name}</p>
+    <p>Flight: ${b.flight}</p>
+    <p>Route: ${b.from} to ${b.to}</p>
+    <p>Class: ${b.cls}</p>
+    <p>Fare: ₹${b.fare}</p>
+    <p>Status: ${b.status}</p>
+    <button onclick="window.print()">Print Ticket</button>
+    </body></html>`);
+    w.document.close();
+}
+// PNR check
+function checkPNR() {
+    let p = Number(document.getElementById("pnr").value);
+    let b = bookings.find(x => x.pnr === p);
+
+    document.getElementById("pnrmsg").innerHTML =
+        b ? "PNR: " + b.pnr +
+        "<br>Passenger: " + b.name +
+        "<br>Flight: " + b.flight +
+        "<br>Status: " + b.status : "PNR not found!";
+}
+// Cancel ticket
+function cancelTicket() {
+    let p = Number(document.getElementById("cancelpnr").value);
+    let b = bookings.find(x =>
+        x.pnr === p &&
+        x.user === currentUser &&
+        x.status === "Confirmed"
+    );
+    if(!b) {
+        document.getElementById("cancelmsg").innerHTML =
+            "Booking not found or already cancelled.";
+        return;
+    }
+    b.status = "Cancelled";
+    let flight = flights.find(f => f.name === b.flight);
+    if(flight) flight.seats++;
+    let refund = b.fare * 0.80;
+    document.getElementById("cancelmsg").innerHTML =
+        "Ticket cancelled successfully!<br>" +
+        "PNR: " + p +
+        "<br>Sample Refund (80%): ₹" + refund;
+}
+// Feedback
+function addFeedback() {
+    let f = document.getElementById("feedback").value.trim();
+    if(!f) {
+        alert("Enter feedback");
+        return;
+    }
+    feedbacks.push(f);
+    document.getElementById("feedbacklist").innerHTML =
+        feedbacks.map(x => "<p>⭐ " + x + "</p>").join("");
+
+    document.getElementById("feedback").value = "";
+}
+
+// Admin login - demonstration credentials
+function adminLogin() {
+    let u = document.getElementById("adminuser").value;
+    let p = document.getElementById("adminpass").value;
+    if(u === "admin" && p === "admin123") {
+        adminLogged = true;
+        document.getElementById("adminmsg").innerHTML =
+            "Admin login successful!";
+        document.getElementById("adminpanel").classList.remove("hidden");
+    } else {
+        alert("Invalid admin credentials");
+    }
+}
+// Add flight
+function addFlight() {
+    if(!adminLogged) return;
+
+    let name = document.getElementById("newname").value.trim();
+    let from = document.getElementById("newfrom").value.trim();
+    let to = document.getElementById("newto").value.trim();
+    let price = Number(document.getElementById("newprice").value);
+    let seats = Number(document.getElementById("newseats").value);
+
+    if(!name || !from || !to || price <= 0 || seats <= 0) {
+        alert("Enter valid flight details");
+        return;
+    }
+    flights.push({
+        id:Math.max(...flights.map(f=>f.id),0)+1,
+        name,from,to,price,seats
+    });
+    alert("New flight added successfully!");
+}
+// Admin report
+function adminReport() {
+    if(!adminLogged) return;
+    let confirmed = bookings.filter(b => b.status === "Confirmed");
+    let cancelled = bookings.filter(b => b.status === "Cancelled");
+    let revenue = confirmed.reduce((sum,b) => sum+b.fare,0);
+    document.getElementById("report").innerHTML =
+        "<h3>Total Bookings: " + bookings.length + "</h3>" +
+        "<p>Confirmed Tickets: " + confirmed.length + "</p>" +
+        "<p>Cancelled Tickets: " + cancelled.length + "</p>" +
+        "<p>Booking Revenue: ₹" + revenue + "</p>";
+}
+</script>
+</body>
+</html>
