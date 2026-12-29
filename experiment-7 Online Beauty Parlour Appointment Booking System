@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glamour Studio - Beauty Parlour</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#fff5f8;color:#432b38}
+header{text-align:center;padding:35px;background:linear-gradient(120deg,#9b3d70,#e78caf);color:white}
+header h1{font-size:36px;margin:0}
+nav{background:#64294c;text-align:center;padding:15px;position:sticky;top:0}
+nav a{color:white;text-decoration:none;margin:12px;font-weight:bold}
+.container{max-width:1000px;margin:25px auto;padding:15px}
+section{background:white;padding:22px;margin-bottom:22px;border-radius:13px;box-shadow:0 3px 12px #e8cbd7}
+h2{color:#a13e70}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.card{text-align:center;background:#fff3f7;padding:15px;border-radius:12px}
+.card img{width:100%;height:145px;object-fit:cover;border-radius:10px}
+.price{font-size:19px;font-weight:bold;color:#a13e70}
+input,select,textarea{padding:11px;margin:7px;border:1px solid #d9b8c7;border-radius:7px}
+button{padding:11px 16px;border:0;border-radius:7px;background:#ad4778;color:white;cursor:pointer}
+button:hover{background:#74294e}
+.message{white-space:pre-line;color:green;font-weight:bold}
+.item{border-bottom:1px solid #eee;padding:12px}
+footer{text-align:center;padding:20px;background:#64294c;color:white}
+@media(max-width:600px){nav a{display:inline-block;margin:7px;font-size:13px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>💄 Glamour Studio</h1>
+<p>Beauty, Style and Confidence in Every Visit!</p>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#services">Services</a>
+<a href="#booking">Book Appointment</a>
+<a href="#appointments">My Appointments</a>
+<a href="#admin">Admin</a>
+</nav>
+
+<div class="container">
+
+<section id="home">
+<h2>Welcome to Glamour Studio</h2>
+<p>Experience professional beauty care, hair styling, skincare and makeup services. Book your appointment online easily!</p>
+</section>
+
+<section id="services">
+<h2>✨ Our Beauty Services</h2>
+<div class="services" id="serviceList"></div>
+</section>
+
+<section id="booking">
+<h2>📅 Book Your Appointment</h2>
+
+<input id="customer" placeholder="Customer Name">
+<input id="phone" placeholder="Mobile Number" type="tel">
+<br>
+
+<select id="service">
+<option value="">Select Service</option>
+</select>
+
+<select id="stylist">
+<option value="">Select Stylist</option>
+<option>Priya</option>
+<option>Anjali</option>
+<option>Meena</option>
+</select>
+
+<br>
+<label>Select Date:</label>
+<input id="date" type="date">
+
+<select id="time">
+<option value="">Select Time</option>
+<option>10:00 AM</option>
+<option>11:00 AM</option>
+<option>12:00 PM</option>
+<option>02:00 PM</option>
+<option>03:00 PM</option>
+<option>04:00 PM</option>
+<option>05:00 PM</option>
+</select>
+
+<br>
+<button onclick="bookAppointment()">Confirm Appointment</button>
+<p id="bookingMessage" class="message"></p>
+</section>
+
+<section id="appointments">
+<h2>📋 My Appointments</h2>
+<input id="searchPhone" placeholder="Enter your mobile number">
+<button onclick="viewAppointments()">View My Bookings</button>
+<div id="appointmentList"></div>
+</section>
+
+<section id="admin">
+<h2>🔐 Admin Dashboard</h2>
+<input id="adminUser" placeholder="Username">
+<input id="adminPass" type="password" placeholder="Password">
+<button onclick="adminLogin()">Login</button>
+<p id="adminMessage" class="message"></p>
+
+<div id="adminPanel" style="display:none">
+<h3>Add New Beauty Service</h3>
+<input id="newService" placeholder="Service Name">
+<input id="newPrice" type="number" placeholder="Price">
+<input id="newImage" placeholder="Image URL (optional)">
+<button onclick="addService()">Add Service</button>
+
+<h3>Manage Appointments</h3>
+<div id="adminAppointments"></div>
+</div>
+</section>
+
+</div>
+
+<footer>
+<p>© 2026 Glamour Studio | Online Beauty Parlour Booking System</p>
+<p>Designed with ❤️</p>
+</footer>
+
+<script>
+let services=[
+{id:1,name:"Hair Cutting",price:300,image:"https://images.unsplash.com/photo-1560066984-138dadb4c035?w=500"},
+{id:2,name:"Facial",price:800,image:"https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=500"},
+{id:3,name:"Bridal Makeup",price:3500,image:"https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=500"},
+{id:4,name:"Hair Spa",price:1000,image:"https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=500"},
+{id:5,name:"Manicure",price:500,image:"https://images.unsplash.com/photo-1604654894610-df63bc536371?w=500"},
+{id:6,name:"Pedicure",price:600,image:"https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=500"}
+];
+
+let appointments=JSON.parse(localStorage.getItem("beautyAppointments"))||[];
+let admin=false;
+
+function save(){
+localStorage.setItem("beautyAppointments",JSON.stringify(appointments));
+}
+
+function displayServices(){
+document.getElementById("serviceList").innerHTML=services.map(s=>`
+<div class="card">
+<img src="${s.image}" alt="${s.name}"
+onerror="this.src='https://placehold.co/400x200?text=Beauty+Service'">
+<h3>${s.name}</h3>
+<p class="price">₹${s.price}</p>
+<button onclick="selectService(${s.id})">Book Now</button>
+</div>`).join("");
+
+document.getElementById("service").innerHTML=
+'<option value="">Select Service</option>'+
+services.map(s=>`<option value="${s.id}">${s.name} - ₹${s.price}</option>`).join("");
+}
+
+function selectService(id){
+document.getElementById("service").value=id;
+document.getElementById("booking").scrollIntoView({behavior:"smooth"});
+}
+
+document.getElementById("date").min=new Date().toLocaleDateString("en-CA");
+
+function bookAppointment(){
+let name=document.getElementById("customer").value.trim();
+let phone=document.getElementById("phone").value.trim();
+let serviceId=Number(document.getElementById("service").value);
+let stylist=document.getElementById("stylist").value;
+let date=document.getElementById("date").value;
+let time=document.getElementById("time").value;
+
+let service=services.find(s=>s.id===serviceId);
+
+if(!name||!phone||!service||!stylist||!date||!time){
+alert("Please fill in all appointment details.");
+return;
+}
+
+if(!/^[0-9]{10}$/.test(phone)){
+alert("Enter a valid 10-digit mobile number.");
+return;
+}
+
+if(date<new Date().toLocaleDateString("en-CA")){
+alert("Please select today or a future date.");
+return;
+}
+
+let exists=appointments.some(a=>
+a.date===date&&a.time===time&&
+a.stylist===stylist&&a.status==="Confirmed");
+
+if(exists){
+alert("This stylist is already booked at this time. Please select another slot.");
+return;
+}
+
+let appointment={
+id:"GS"+Date.now().toString().slice(-7),
+name,phone,service:service.name,
+price:service.price,stylist,date,time,
+status:"Confirmed"
+};
+
+appointments.push(appointment);
+save();
+showAdminAppointments();
+
+document.getElementById("bookingMessage").innerText=
+"Appointment booked successfully!"+
+"\nBooking ID: "+appointment.id+
+"\nService: "+service.name+
+"\nStylist: "+stylist+
+"\nDate: "+date+
+"\nTime: "+time+
+"\nAmount: ₹"+service.price;
+}
+
+function viewAppointments(){
+let phone=document.getElementById("searchPhone").value.trim();
+
+if(!/^[0-9]{10}$/.test(phone)){
+alert("Enter your registered 10-digit mobile number.");
+return;
+}
+
+let list=appointments.filter(a=>a.phone===phone);
+let box=document.getElementById("appointmentList");
+
+box.innerHTML=list.length?list.map(a=>`
+<div class="item">
+<h3>Booking ID: ${a.id}</h3>
+<p>Service: ${a.service}</p>
+<p>Stylist: ${a.stylist}</p>
+<p>Date: ${a.date} | Time: ${a.time}</p>
+<p>Price: ₹${a.price}</p>
+<p>Status: ${a.status}</p>
+${a.status==="Confirmed"?
+`<button onclick="cancelAppointment('${a.id}')">Cancel Appointment</button>`:""}
+</div>`).join(""):"No appointments found.";
+}
+
+function cancelAppointment(id){
+let a=appointments.find(x=>x.id===id);
+if(a&&a.status==="Confirmed"){
+a.status="Cancelled";
+save();
+viewAppointments();
+showAdminAppointments();
+}
+}
+
+function adminLogin(){
+let u=document.getElementById("adminUser").value;
+let p=document.getElementById("adminPass").value;
+
+if(u==="admin"&&p==="admin123"){
+admin=true;
+document.getElementById("adminMessage").innerText="Admin login successful!";
+document.getElementById("adminPanel").style.display="block";
+showAdminAppointments();
+}else{
+document.getElementById("adminMessage").innerText="Invalid login details!";
+}
+}
+
+function addService(){
+if(!admin)return;
+
+let name=document.getElementById("newService").value.trim();
+let price=Number(document.getElementById("newPrice").value);
+let image=document.getElementById("newImage").value.trim();
+
+if(!name||price<=0){
+alert("Enter valid service name and price.");
+return;
+}
+
+services.push({
+id:Math.max(...services.map(s=>s.id),0)+1,
+name,price,
+image:image||"https://placehold.co/400x200?text=Beauty+Service"
+});
+
+displayServices();
+alert("New service added successfully!");
+
+document.getElementById("newService").value="";
+document.getElementById("newPrice").value="";
+document.getElementById("newImage").value="";
+}
+
+function showAdminAppointments(){
+if(!admin)return;
+
+document.getElementById("adminAppointments").innerHTML=
+appointments.length?appointments.map(a=>`
+<div class="item">
+<strong>${a.id} - ${a.name}</strong>
+<p>${a.service} | ${a.stylist}</p>
+<p>${a.date} at ${a.time} | ₹${a.price}</p>
+<p>Status: ${a.status}</p>
+${a.status==="Confirmed"?
+`<button onclick="adminCancel('${a.id}')">Cancel Booking</button>`:""}
+</div>`).join(""):"No appointments available.";
+}
+
+function adminCancel(id){
+let a=appointments.find(x=>x.id===id);
+if(a){
+a.status="Cancelled";
+save();
+showAdminAppointments();
+}
+}
+
+displayServices();
+</script>
+
+</body>
+</html>
