@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>TechSavvy Gadget Store</title>
+<style>
+body{margin:0;font-family:Arial;background:#eef3fb;color:#18304b}
+header{text-align:center;background:#123b70;color:white;padding:25px}
+nav{background:#09294e;padding:13px;text-align:center}
+nav a{color:white;margin:12px;text-decoration:none}
+main{max-width:950px;margin:20px auto;padding:12px}
+section{background:white;padding:18px;margin:18px 0;border-radius:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+.card{background:#f3f6fc;padding:14px;border-radius:10px;text-align:center}
+.card img{width:100%;height:130px;object-fit:cover;border-radius:8px}
+input,select,button{padding:10px;margin:5px;border:1px solid #bbb;border-radius:6px}
+button{background:#1769aa;color:white;cursor:pointer}
+button:hover{background:#084477}
+.msg{white-space:pre-line;color:green}
+</style>
+</head>
+<body>
+<header><h1>⚡ TechSavvy</h1><p>Your One-Stop Gadget Store</p></header>
+<nav><a href="#products">Products</a><a href="#cart">Cart</a><a href="#orders">Orders</a><a href="#admin">Admin</a></nav>
+<main>
+<section id="products">
+<h2>Explore Gadgets</h2>
+<input id="search" placeholder="Search products..." oninput="showProducts()">
+<select id="category" onchange="showProducts()">
+<option>All</option><option>Mobiles</option><option>Laptops</option><option>Tablets</option><option>Accessories</option>
+</select>
+<div class="grid" id="productList"></div>
+</section>
+<section id="cart">
+<h2>🛒 Shopping Cart</h2><div id="cartList"></div><h3 id="total">Total: ₹0</h3>
+<input id="customer" placeholder="Customer name">
+<input id="phone" placeholder="10-digit mobile number">
+<input id="address" placeholder="Delivery address">
+<button onclick="checkout()">Checkout</button><p id="message" class="msg"></p>
+</section>
+<section id="orders"><h2>📦 Order History</h2><div id="orderList"></div></section>
+<section id="admin">
+<h2>Admin Panel</h2>
+<input id="user" placeholder="Username"><input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button><p id="adminMsg"></p>
+<div id="panel" style="display:none">
+<h3>Add Product</h3>
+<input id="pname" placeholder="Product name">
+<input id="price" type="number" placeholder="Price">
+<select id="pcat"><option>Mobiles</option><option>Laptops</option><option>Tablets</option><option>Accessories</option></select>
+<input id="desc" placeholder="Description">
+<button onclick="addProduct()">Add Product</button>
+<h3>Manage Products</h3><div id="manage"></div>
+<h3>Customer Orders</h3><div id="customers"></div>
+</div>
+</section>
+</main>
+<script>
+let products=[
+{id:1,name:"Smartphone",cat:"Mobiles",price:18000,desc:"Powerful smartphone",img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400"},
+{id:2,name:"Laptop",cat:"Laptops",price:55000,desc:"Fast performance laptop",img:"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400"},
+{id:3,name:"Tablet",cat:"Tablets",price:22000,desc:"Portable tablet",img:"https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400"},
+{id:4,name:"Headphones",cat:"Accessories",price:2500,desc:"Wireless headphones",img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400"}
+];
+let cart=[],orders=[],admin=false;
+function showProducts(){
+let q=document.getElementById("search").value.toLowerCase(),c=document.getElementById("category").value;
+let list=products.filter(p=>p.name.toLowerCase().includes(q)&&(c==="All"||p.cat===c));
+productList.innerHTML=list.map(p=>`<div class="card"><img src="${p.img}"><h3>${p.name}</h3><p>${p.desc}</p><b>₹${p.price}</b><br><button onclick="add(${p.id})">Add to Cart</button></div>`).join("")||"No products found";
+}
+function add(id){let x=cart.find(p=>p.id===id);x?x.qty++:cart.push({id,qty:1});showCart()}
+function showCart(){
+let total=0;
+cartList.innerHTML=cart.map(x=>{let p=products.find(y=>y.id===x.id);total+=p.price*x.qty;return `<p>${p.name} ₹${p.price} × ${x.qty} <button onclick="qty(${x.id},-1)">−</button><button onclick="qty(${x.id},1)">+</button><button onclick="removeItem(${x.id})">Remove</button></p>`}).join("")||"Cart is empty";
+document.getElementById("total").innerText="Total: ₹"+total;
+}
+function qty(id,n){let x=cart.find(p=>p.id===id);x.qty+=n;if(x.qty<=0)removeItem(id);else showCart()}
+function removeItem(id){cart=cart.filter(x=>x.id!==id);showCart()}
+function checkout(){
+let n=customer.value.trim(),ph=phone.value.trim(),a=address.value.trim();
+if(!cart.length||!n||!a||!/^[0-9]{10}$/.test(ph)){alert("Enter customer details and add products.");return}
+let total=cart.reduce((s,x)=>s+products.find(p=>p.id===x.id).price*x.qty,0);
+orders.push({id:"TS"+Date.now().toString().slice(-6),name:n,phone:ph,address:a,total,status:"Confirmed",items:cart.map(x=>({...x}))});
+cart=[];showCart();showOrders();showCustomers();
+message.innerText="Order placed successfully!";
+}
+function showOrders(){orderList.innerHTML=orders.map(o=>`<p>${o.id} | ${o.name} | ₹${o.total} | ${o.status}</p>`).join("")||"No orders yet"}
+function login(){admin=user.value==="admin"&&pass.value==="admin123";adminMsg.innerText=admin?"Admin login successful":"Invalid login";if(admin){panel.style.display="block";manageProducts();showCustomers()}}
+function addProduct(){
+if(!admin)return;
+let n=pname.value.trim(),v=Number(price.value),d=desc.value.trim();
+if(!n||v<=0||!d){alert("Enter valid product details");return}
+products.push({id:Math.max(...products.map(p=>p.id))+1,name:n,price:v,cat:pcat.value,desc:d,img:"https://placehold.co/400x200?text=New+Gadget"});
+showProducts();manageProducts();pname.value="";price.value="";desc.value="";
+}
+function manageProducts(){manage.innerHTML=products.map(p=>`<p>${p.name} - ₹${p.price} <button onclick="editPrice(${p.id})">Edit Price</button><button onclick="deleteProduct(${p.id})">Delete</button></p>`).join("")}
+function editPrice(id){let p=products.find(x=>x.id===id),v=prompt("Enter new price",p.price);if(v!==null&&Number(v)>0){p.price=Number(v);showProducts();manageProducts()}}
+function deleteProduct(id){products=products.filter(p=>p.id!==id);cart=cart.filter(p=>p.id!==id);showProducts();showCart();manageProducts()}
+function showCustomers(){customers.innerHTML=orders.map(o=>`<p>${o.name} | ${o.phone} | ${o.address} | ₹${o.total}</p>`).join("")||"No customers yet"}
+showProducts();showCart();showOrders();
+</script>
+</body>
+</html>
